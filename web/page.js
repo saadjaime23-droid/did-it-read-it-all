@@ -45,7 +45,7 @@ export function page(lang, report) {
 <section class="desk" aria-label="${d.title}">
   <form class="choose">
     <fieldset><legend>${d.who}</legend>${d.readers.map(({ name }, i) => `<label><input type="radio" name="reader" value="${i}"${i ? '' : ' checked'}><span>${name}</span></label>`).join('')}</fieldset>
-    <div class="amount"><label for="pages">${d.send}</label><output id="amount" for="pages"></output><input type="range" id="pages" min="1" max="60" value="30"></div>
+    <div class="amount"><label for="pages">${d.send}</label><output id="amount" for="pages"></output><input type="range" id="pages" min="1" max="120" value="30"></div>
   </form>
   <div class="sheets"><p id="verdict" role="status"></p><canvas id="sheets" aria-hidden="true"></canvas><p class="legend"><span class="read">${d.read}</span> ${d.about}</p></div>
 </section>

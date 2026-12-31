@@ -61,3 +61,8 @@ test('--tokens is about what gets sent', () => with_('small', { limit: 999999 },
 }));
 
 test('a model that does not exist is an error, not a verdict', () => with_('ollama', {}, ({ base }) => assert.rejects(investigate({ url: `${base}/api/chat`, model: 'nobody' }), { status: 404 })));
+
+test('a model that thinks first gets more room', () => with_('thinker', { limit: 4096 }, async ({ base }) => {
+  const found = await investigate({ url: `${base}/v1/chat/completions`, model: 'x', seed: 's' });
+  assert.equal(found.verdict, 'cut'); assert.equal(found.able, true); assert.equal(found.where, 'start');
+}));

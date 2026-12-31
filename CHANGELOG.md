@@ -1,5 +1,12 @@
 # Changes
 
+## 1.0.1
+
+- `tei`, and models of vectors with other names, work without `--embeddings`.
+- An error about a key, or about a limit of money, is no longer taken for a text that is too long.
+- Models that think before they answer get room to answer.
+- With only one witness, it asks twice before it says that somebody cuts.
+
 ## 1.0.0
 
 - Finds how much of a long text a model reads, and which part gets lost: the beginning, the middle or the end.

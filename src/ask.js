@@ -27,8 +27,12 @@ export function complaint({ json, text }) {
   const inside = json?.error?.message ?? json?.error ?? json?.message ?? json?.detail ?? (Array.isArray(json) ? json[0]?.error : null) ?? text;
   return String(typeof inside === 'string' ? inside : JSON.stringify(inside)).replace(/\s+/g, ' ').trim().slice(0, 500);
 }
-/** They did not cut it: they said that it is too long. */
-export const tooLong = (answer) => [400, 413, 422, 500].includes(answer.status) && /context|too (long|large)|token|max(imum)?[ _-]*(input|sequence|length)|exceed|longer than/i.test(complaint(answer));
+const TOO_LONG = new RegExp([
+  'context[ _-]*(length|window|size)', 'maximum[ _-]*(context|input|sequence|prompt|allowed)', '(input|prompt|text|request|sequence|content)\\b.{0,40}\\b(is )?too (long|large)', 'too many (input )?tokens', 'longer than the (max|model)', 'less than \\d+ tokens',
+  'exceed\\w* .{0,40}(context|tokens allowed|input (token )?(length|limit)|sequence length|max(imum)? (length|tokens))', '(token count|number of tokens).{0,40}exceed',
+].join('|'), 'i');
+/** They did not cut it: they said that it is too long. A bad key or a limit of money also speak of tokens and of exceeding. */
+export const tooLong = (answer) => [400, 413, 422, 500].includes(answer.status) && TOO_LONG.test(complaint(answer));
 
 /** options.num_ctx=16384 → { options: { num_ctx: 16384 } }, on top of what there is. */
 export function set(body, changes) {

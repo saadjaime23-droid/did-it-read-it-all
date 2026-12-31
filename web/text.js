@@ -2,14 +2,14 @@ export const SITE = 'https://saadjaime23-droid.github.io/did-it-read-it-all/';
 export const REPO = 'https://github.com/saadjaime23-droid/did-it-read-it-all';
 
 export const en = {
-  title: 'did-it-read-it-all: is your AI reading everything that you send it?',
+  title: 'did-it-read-it-all: is your AI reading everything you send it?',
   description: 'Many models and embeddings cut a long text in silence and answer as if they had read all of it. This finds where they stop reading, who cuts it, and what to write to fix it.',
-  heading: ['Is your AI reading ', 'everything that you send it?'],
-  lead: 'When a text does not fit, many programs cut it and say nothing. The answer looks normal. It is about a text that nobody read whole.',
+  heading: ['Is your AI reading ', 'everything you send it?'],
+  lead: 'When a text does not fit, many programs cut it and say nothing. The answer looks normal. It is based on a text that was never read in full.',
   copy: 'Copy', copied: 'Copied', other: 'Español',
   desk: {
     title: 'What gets read', who: 'What reads it', send: 'How much you send', pages: ['page', 'pages'], first: 'Your instructions', last: 'Your question', document: 'Start of the document', end: 'End of the document',
-    read: 'Highlighted: what it reads.', about: 'A page is 250 words, some 333 tokens.',
+    read: 'Highlighted: what it reads.', about: 'A page is 250 words, about 333 tokens.',
     readers: [
       { name: 'Ollama, normal graphics card', window: 4096, keeps: 0.5, cuts: 'start' },
       { name: 'Ollama, 24 to 48 GB of video memory', window: 32768, keeps: 0.5, cuts: 'start' },

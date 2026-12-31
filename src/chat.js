@@ -6,14 +6,16 @@ const ROOM = 700;
 const CONTROL = 24;
 
 export async function chat({ url, door, model, headers = {}, changes = [], tokens = 10000, patience, seed = String(Math.random()).slice(2, 10) }, { onStep = () => {} } = {}) {
-  let slow = 0, calls = 0, renamed = false;
+  let slow = 0, calls = 0, renamed = false, room = ROOM;
   const say = async (count, step) => {
     onStep(step); calls++;
     // The seed goes first. Without it, a server that remembers the last text could count only what is new.
     const { lines, marks } = paper(count, `${seed}-${count}`), ask = question(marks);
-    const make = () => { const body = set(door.body({ model, system: `Test ${seed}-${count}. ${ask}`, user: `${lines.join('\n')}\n\n${ask}`, room: ROOM }), changes); if (renamed && 'max_tokens' in body) { body.max_completion_tokens = body.max_tokens; delete body.max_tokens; } return body; };
+    const make = () => { const body = set(door.body({ model, system: `Test ${seed}-${count}. ${ask}`, user: `${lines.join('\n')}\n\n${ask}`, room }), changes); if (renamed && 'max_tokens' in body) { body.max_completion_tokens = body.max_tokens; delete body.max_tokens; } return body; };
     let answer = await send(url, { headers, body: make(), patience });
     if (answer.status === 400 && /max_completion_tokens/.test(complaint(answer)) && !renamed) { renamed = true; answer = await send(url, { headers, body: make(), patience }); }
+    // A model that thinks first can spend all the room thinking, and say nothing.
+    if (answer.status === 200 && room === ROOM && !door.own && !door.answer(answer.json ?? {}, answer.text).trim()) { room = ROOM * 12; answer = await send(url, { headers, body: make(), patience }); }
     slow = Math.max(slow, answer.ms);
     if (answer.status !== 200) return { count, marks, answer, long: tooLong(answer) };
     return { count, marks: found(door.answer(answer.json ?? {}, answer.text), marks), tokens: answer.json ? door.count(answer.json) : null, said: door.answer(answer.json ?? {}, answer.text), answer };
@@ -47,6 +49,10 @@ export async function chat({ url, door, model, headers = {}, changes = [], token
   if (!able) return { ...out, verdict: 'unclear' };
   // Nobody says that it was cut, but it does not know all of it. If what is missing is one whole piece, somebody cut it.
   const missing = seen.map((yes, i) => (yes ? null : i)).filter((i) => i !== null), piece = missing.at(-1) - missing[0] === missing.length - 1;
-  if (out.read === null && piece && some && (missing.length > 1 || !start)) return { ...out, verdict: 'cut', where, proof: 'words' };
+  if (out.read === null && piece && some && (missing.length > 1 || !start)) {
+    // With one witness only, it has to say the same thing twice.
+    const twice = await say(count + 1, 'again'), same = twice.answer.status === 200 && twice.marks.every((mark, i) => mark.found === seen[i]);
+    return same ? { ...out, calls, verdict: 'cut', where, proof: 'words' } : { ...out, calls, verdict: 'unclear' };
+  }
   return { ...out, verdict: out.read === null ? 'unclear' : 'forgot', readLines: out.read === null ? null : count, where };
 }

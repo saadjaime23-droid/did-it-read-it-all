@@ -88,6 +88,7 @@ El código de salida es 0 si lee todo, 1 si no, y 2 si nadie lo puede saber. As�
 
 - Si el modelo *entendió*. Un texto se puede leer completo y contestar mal. Si todo llegó pero el modelo no encuentra algunos renglones, también lo dice: ese es otro problema, con otro remedio.
 - Las conversaciones largas. Esas se cortan por mensajes, primero los más viejos, y esto manda un solo mensaje largo.
+- Con embeddings, un corte de menos del 3% al final del texto.
 - Lo que un servicio hace por dentro con tu texto antes de contar los tokens.
 
 Cada cambio se prueba con el Ollama, el llama.cpp y el Text Embeddings Inference de verdad, con modelos de verdad.

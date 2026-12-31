@@ -1,7 +1,7 @@
 {
   "name": "did-it-read-it-all",
-  "version": "1.0.0",
-  "description": "Is your AI reading everything that you send it? Finds where a model or its embeddings stop reading, who cuts the text in silence, and how to fix it.",
+  "version": "1.0.1",
+  "description": "Is your AI reading everything you send it? Finds where a model or its embeddings stop reading, who cuts the text in silence, and how to fix it.",
   "type": "module",
   "main": "src/index.js",
   "bin": { "did-it-read-it-all": "bin/did-it-read-it-all.js" },

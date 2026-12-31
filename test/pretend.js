@@ -29,7 +29,7 @@ export function vector(text) {
 
 const read = async (req) => { let text = ''; for await (const piece of req) text += piece; return text ? JSON.parse(text) : {}; };
 
-/** kind: ollama, llamacpp, openrouter, silent (it cuts and does not count), app, tei, strict, small (a model that cannot repeat) */
+/** kind: ollama, llamacpp, openrouter, silent (it cuts and does not count), app, tei, strict, small (a model that cannot repeat), thinker (it spends the first tokens thinking) */
 export async function pretend(kind, { limit = 4096, side = 'start', noise = 0 } = {}) {
   const calls = [];
   const app = http.createServer(async (req, res) => {
@@ -68,7 +68,7 @@ export async function pretend(kind, { limit = 4096, side = 'start', noise = 0 } 
       const all = body.messages.map(({ content }) => content).join('\n'), whole = tokens(all).length;
       if (['llamacpp', 'strict'].includes(kind) && whole > limit) return say({ error: { code: 400, message: 'the request exceeds the available context size, try increasing it', type: 'exceed_context_size_error' } }, 400);
       const { text, count } = keep(all, limit, side);
-      return say({ choices: [{ message: { role: 'assistant', content: kind === 'small' ? 'red house red house red house' : repeat(text, askedFor(all)) } }], ...(kind === 'silent' ? {} : { usage: { prompt_tokens: count } }) });
+      return say({ choices: [{ message: { role: 'assistant', content: kind === 'thinker' && !(body.max_tokens > 2000) ? '' : kind === 'small' ? 'red house red house red house' : repeat(text, askedFor(all)) } }], ...(kind === 'silent' ? {} : { usage: { prompt_tokens: count } }) });
     }
     if (kind === 'llamacpp' && req.url === '/props') return say({ default_generation_settings: { n_ctx: limit }, total_slots: 4, build_info: 'b9999' });
     say({ error: 'Not found' }, 404);

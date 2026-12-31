@@ -48,6 +48,8 @@ test('it can tell "too long" from other complaints', () => {
   for (const message of ["This model's maximum context length is 8192 tokens", 'the request exceeds the available context size, try increasing it', 'Input validation error: `inputs` must have less than 512 tokens. Given: 900', 'prompt is too long: 210000 tokens > 200000 maximum']) assert.ok(tooLong({ status: 400, json: { error: { message } }, text: '' }), message);
   assert.ok(!tooLong({ status: 401, json: { error: { message: 'Invalid token' } }, text: '' }));
   assert.ok(!tooLong({ status: 400, json: { error: { message: 'Invalid model' } }, text: '' }));
+  // They speak of tokens and of exceeding, and none of them is about a long text.
+  for (const message of ['Invalid API token', 'Organization spend limit exceeded', "Unsupported parameter: 'max_tokens'", 'context deadline exceeded']) assert.ok(!tooLong({ status: 400, json: { error: { message } }, text: '' }), message);
   assert.equal(complaint({ json: { detail: [{ msg: 'x' }] }, text: '' }), '[{"msg":"x"}]');
 });
 

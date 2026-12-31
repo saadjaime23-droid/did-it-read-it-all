@@ -7,7 +7,7 @@ import { send } from '../src/ask.js';
 
 const { version } = JSON.parse(fs.readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
 const HELP = `
-  Is your AI reading everything that you send it?
+  Is your AI reading everything you send it?
 
   did-it-read-it-all <where> <model>          a model that you talk to
   did-it-read-it-all <where> <model> --embeddings   a model that makes vectors, for searching
@@ -53,7 +53,7 @@ const [where, model = own.model ?? null] = plain;
 if (!where) stop('Which one? Try --help.');
 
 let url = where, place = PLACES[where.toLowerCase().replace(/[.\- ]/g, '')];
-const vectors = own.embeddings ?? (own.file !== undefined || looksLikeEmbeddings(model));
+const vectors = own.embeddings ?? (own.file !== undefined || (place && !place.chat) || looksLikeEmbeddings(model));
 if (place) {
   let { base } = place;
   if (place === PLACES.ollama && process.env.OLLAMA_HOST) { base = process.env.OLLAMA_HOST.replace(/\/$/, ''); if (!/^https?:/.test(base)) base = `http://${base}`; base = base.replace('//0.0.0.0', '//localhost'); if (!/:\d+$/.test(base) && base.startsWith('http://')) base += ':11434'; }

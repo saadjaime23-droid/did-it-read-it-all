@@ -38,9 +38,9 @@ export function cure(found) {
     const known = server?.window ? `Ollama opened ${model} with a window of ${n(server.window)} tokens${server.max && server.max > server.window ? `. The model itself can read ${n(server.max)}` : ''}.` : 'Ollama opens the models with a window that is smaller than what they can read.';
     const half = server?.window && found.read && Math.abs(found.read - server.window / 2) < server.window * 0.03 ? ' And when one message does not fit, it does not fill that window: it keeps only the last half.' : '';
     const why = server?.fixed && server.window && server.fixed === server.window ? ' The model says so in its Modelfile (num_ctx).' : '';
-    return { ...reader, says: known + why + half, size, code: `OLLAMA_CONTEXT_LENGTH=${size} ollama serve\n\n# or a model with a bigger window\nprintf 'FROM ${model}\\nPARAMETER num_ctx ${size}\\n' > Modelfile\nollama create ${mine} -f Modelfile`, prove: found.door === 'openai' ? null : `--set options.num_ctx=${size}` };
+    return { ...reader, says: known + why + half, size, code: `OLLAMA_CONTEXT_LENGTH=${size} ollama serve\n\n# or a model with a bigger window\nprintf 'FROM ${model}\\nPARAMETER num_ctx ${size}\\n' > Modelfile\nollama create ${mine} -f Modelfile`, prove: !['ollama', 'generate'].includes(found.door) ? null : `--set options.num_ctx=${size}` };
   }
-  if (reader.key === 'ollama') return { ...reader, says: `It cuts what does not fit and says nothing, because "truncate" is true unless you say otherwise.${server?.window ? ` This model is open with a window of ${n(server.window)} tokens.` : ''}`, prove: '--set truncate=false' };
+  if (reader.key === 'ollama') return { ...reader, says: `It cuts what does not fit and says nothing, because "truncate" is true unless you say otherwise.${server?.window ? ` This model is open with a window of ${n(server.window)} tokens.` : ''}`, prove: found.door === 'ollamaEmbed' ? '--set truncate=false' : null };
   if (reader.key === 'llamacpp' && server?.window) return { ...reader, says: `Each request gets ${n(server.window)} tokens${server.slots > 1 ? `, and there are ${server.slots} slots` : ''}${server.max ? `. The model itself can read ${n(server.max)}` : ''}.` };
   if (reader.key === 'lmstudio' && server?.window) return { ...reader, says: `The model is loaded with ${n(server.window)} tokens${server.max > server.window ? `, and it can read ${n(server.max)}` : ''}.`, code: `lms load ${model} --context-length ${SAFER(found)}` };
   return { ...reader, says: reader.says };
@@ -87,7 +87,7 @@ export function terminal(found, { color = false, width = 80, name = 'did-it-read
 
   const help = cure(found);
   if (verdict === 'refused') {
-    say(`A text of about ${n(found.reads === 'chat' ? found.sent : found.tokens)} tokens does not fit, and the server answers with the error ${found.status}:`); out.push('');
+    say(`${found.mine ? `Your text, of ${n(found.words)} words,` : `A text of about ${n(found.reads === 'chat' ? found.sent : found.tokens)} tokens`} does not fit, and the server answers with the error ${found.status}:`); out.push('');
     say(dim(found.message), '    '); out.push('');
     say('That is better than cutting it in silence. Look at what your app does with this error: many of them hide it.'); out.push('');
   }

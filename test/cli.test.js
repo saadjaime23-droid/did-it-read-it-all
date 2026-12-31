@@ -36,6 +36,11 @@ test('it helps when something is missing', async () => {
   assert.match((await run(['--version'])).out, /^\d+\.\d+\.\d+/);
 });
 
+test('whoever only makes vectors does not need to be told', async () => {
+  assert.match((await run(['tei'], {})).err + '', /Is Text Embeddings Inference on\?|The server said no|no vector/);
+  assert.match((await run(['jina', 'jina-clip-v2'])).err, /Put it in JINA_API_KEY/);
+});
+
 test('the key goes in its header, and is never printed', async () => {
   const server = await pretend('small', { limit: 99999 });
   try {
