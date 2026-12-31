@@ -18,7 +18,7 @@ npx github:saadjaime23-droid/did-it-read-it-all ollama llama3.2
 
 You need Node.js 20 or newer. It installs nothing else, and what it sends goes only to the address that you write.
 
-![The answer: No. It never saw 60% of what you sent. The server counted 4,096 tokens of 10,000 and answered 200. It does not know the words of the first lines. Ollama opened the model with a window of 4,096 tokens, and the model itself can read 131,072](docs/report.svg)
+![The answer: No. It never saw 80% of what you sent. The server counted 2,048 tokens of 9,993 and answered 200. It does not know the words of the first lines. Ollama opened the model with a window of 4,096 tokens, and the model itself can read 131,072](docs/report.svg)
 
 ## Why this happens
 

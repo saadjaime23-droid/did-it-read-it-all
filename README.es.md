@@ -18,7 +18,7 @@ npx github:saadjaime23-droid/did-it-read-it-all ollama llama3.2
 
 Necesitas Node.js 20 o más nuevo. No instala nada más, y lo que manda va solo a la dirección que tú escribes.
 
-![La respuesta: No. Nunca vio el 60% de lo que mandaste. El servidor contó 4,096 tokens de 10,000 y contestó 200. No sabe las palabras de los primeros renglones. Ollama abrió el modelo con una ventana de 4,096 tokens, y el modelo puede leer 131,072](docs/report.svg)
+![La respuesta: No. Nunca vio el 80% de lo que mandaste. El servidor contó 2,048 tokens de 9,993 y contestó 200. No sabe las palabras de los primeros renglones. Ollama abrió el modelo con una ventana de 4,096 tokens, y el modelo puede leer 131,072](docs/report.svg)
 
 ## Por qué pasa
 
