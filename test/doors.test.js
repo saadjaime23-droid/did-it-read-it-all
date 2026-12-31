@@ -59,7 +59,7 @@ test('everything that we say about a reader has where to read it', () => {
   assert.equal(readerFor(null, 'embeddings', 'sentence-transformers/all-MiniLM-L6-v2').key, 'minilm');
   assert.equal(readerFor(null, 'chat', 'x'), null);
   for (const name of ['nomic-embed-text', 'all-minilm', 'BAAI/bge-small-en-v1.5', 'voyage-4', 'intfloat/e5-base']) assert.ok(looksLikeEmbeddings(name), name);
-  for (const name of ['llama3.2', 'gpt-5-mini', 'qwen3:0.6b', 'gemma3:4b']) assert.ok(!looksLikeEmbeddings(name), name);
+  for (const name of ['llama3.2', 'gpt-6.1-terra', 'qwen3:0.6b', 'gemma3:4b']) assert.ok(!looksLikeEmbeddings(name), name);
 });
 
 test('the distance between two vectors', () => {

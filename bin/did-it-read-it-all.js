@@ -28,7 +28,7 @@ const HELP = `
   Examples
     did-it-read-it-all ollama llama3.2
     did-it-read-it-all ollama nomic-embed-text --file notes.md
-    did-it-read-it-all openai gpt-5-mini --tokens 50000
+    did-it-read-it-all openai gpt-6.1-terra --tokens 50000
     did-it-read-it-all https://my.app/api/chat --body '{"message":"{{text}}"}'
 
   Exit code: 0 it reads all of it, 1 it does not, 2 nobody knows.
