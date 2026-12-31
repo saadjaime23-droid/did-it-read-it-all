@@ -46,7 +46,7 @@ function draw() {
       let done = 0, marked = null;
       for (const [a, b] of read) { const one = Math.max(a, from), two = Math.min(b, to, a + limit - done); if (two > one) marked = [(one - from) * LINES, (two - from) * LINES]; done += b - a; }
       if (marked) { pen.fillStyle = PINK; const wobble = Math.sin(i * 7.3 + line * 2.1) * step * 0.06; pen.fillRect(x + pad + long * marked[0] - 1.5, top + step * 0.06 + wobble, long * (marked[1] - marked[0]) + 3, step * 0.88); }
-      const ink = marked ? thick * 0.62 : thick; pen.fillStyle = marked ? INK : PALE; pen.globalAlpha = marked ? 0.72 : 1; pen.fillRect(x + pad, top + step * 0.5 - ink / 2, long, ink); pen.globalAlpha = 1;
+      const ink = marked ? thick * 0.7 : thick; pen.fillStyle = marked ? INK : PALE; pen.globalAlpha = marked ? 0.42 : 1; pen.fillRect(x + pad, top + step * 0.5 - ink / 2, long, ink); pen.globalAlpha = 1;
     }
   }
   const talk = ['start', 'middle'].includes(reader().cuts); pen.fillStyle = INK; pen.font = `600 ${width < 520 ? 14 : 16}px Literata, Georgia, serif`; pen.textBaseline = 'alphabetic';
