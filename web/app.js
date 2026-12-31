@@ -29,7 +29,7 @@ function verdict() {
 let shown = 1, before = [], frame = 0, start = 0;
 function layout() {
   const width = canvas.clientWidth, total = Number(slider.value), gap = width < 520 ? 10 : 16;
-  let across = Math.max(3, Math.min(width < 520 ? 6 : 12, Math.ceil(Math.sqrt(total * (width < 520 ? 0.8 : 2.1)))));
+  let across = Math.max(3, Math.min(width < 520 ? 6 : 12, Math.ceil(Math.sqrt(total * (width < 520 ? 0.9 : 3.2)))));
   const w = Math.min(width < 520 ? 92 : 128, (width - gap * (across - 1)) / across), h = w * 1.32, tag = width < 520 ? 26 : 30;
   return { width, total, gap, across, w, h, tag, height: tag + Math.ceil(total / across) * (h + gap) - gap + tag };
 }
