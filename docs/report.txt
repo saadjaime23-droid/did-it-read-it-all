@@ -1,12 +1,12 @@
 
-  [2mllama3.2:1b at http://localhost:11434/api/chat[0m
+  [2mllama3.2 at http://localhost:11434/api/chat[0m
 
-  [31m✗[0m [1mNo. It never saw 60% of what you sent[0m
+  [31m✗[0m [1mNo. It never saw 80% of what you sent[0m
 
-  [2m░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░[0m[35m██████████████████████████████████[0m
+  [2m░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░[0m[35m████████████████[0m
 [2m  line 1                                                                      line 363[0m
 
-  [2mYou sent about 9,995 tokens, and the server counted 4,096. It answered 200, as if
+  [2mYou sent about 9,993 tokens, and the server counted 2,048. It answered 200, as if
   nothing had happened.[0m
 
   It was asked for the words of five lines:
@@ -14,12 +14,13 @@
     [31m✗[0m line 1       [2mgiant otter: it does not know[0m
     [31m✗[0m line 92      [2mlittle anchor: it does not know[0m
     [31m✗[0m line 182     [2mbright mirror: it does not know[0m
-    [32m✓[0m line 273     mellow harbor
+    [31m✗[0m line 273     [2mmellow harbor: it does not know[0m
     [32m✓[0m line 363     jolly otter
 
   [1mWho cuts it[0m
-  Ollama opened llama3.2:1b with a window of 4,096 tokens. The model itself can read
-  131,072.
+  Ollama opened llama3.2 with a window of 4,096 tokens. The model itself can read
+  131,072. And when one message does not fit, it does not fill that window: it keeps
+  only the last half.
 
   [1mThe cure[0m
   Open the window for everybody, or make a model that already has it. The address
@@ -29,7 +30,7 @@
     [33mOLLAMA_CONTEXT_LENGTH=16384 ollama serve[0m
 
     [2m# or a model with a bigger window[0m
-    [33mprintf 'FROM llama3.2:1b\nPARAMETER num_ctx 16384\n' > Modelfile[0m
+    [33mprintf 'FROM llama3.2\nPARAMETER num_ctx 16384\n' > Modelfile[0m
     [33mollama create llama3.2-16k -f Modelfile[0m
 
   [2mA bigger window takes more memory. If 16,384 is too much for your computer, send

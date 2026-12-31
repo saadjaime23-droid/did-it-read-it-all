@@ -17,5 +17,8 @@ export async function investigate(options, hooks = {}) {
   const result = door.reads === 'embeddings' ? await embeddings(all, hooks) : await chat(all, hooks);
   // Afterwards, because a server only knows the size of the window when the model is open.
   const who = door.own ? { key: null } : await server(options.url, { model: options.model, headers: options.headers });
-  return { ...result, door: key, tokens: options.tokens ?? 10000, server: who, reader: readerFor(who.key, door.reads, options.model) };
+  const reader = readerFor(who.key, door.reads, options.model), out = { ...result, door: key, tokens: options.tokens ?? 10000, server: who, reader };
+  // The count says that it was cut, and the model could not tell us where. Then it is where this server always cuts.
+  if (out.verdict === 'cut' && !out.where && reader?.cuts) Object.assign(out, { where: reader.cuts, supposed: true });
+  return out;
 }

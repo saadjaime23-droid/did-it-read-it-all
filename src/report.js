@@ -36,8 +36,9 @@ export function cure(found) {
   if (reader.key === 'ollama' && found.reads === 'chat') {
     const size = SAFER(found), mine = `${String(model).replace(/[:/].*$/, '')}-${Math.round(size / 1024)}k`;
     const known = server?.window ? `Ollama opened ${model} with a window of ${n(server.window)} tokens${server.max && server.max > server.window ? `. The model itself can read ${n(server.max)}` : ''}.` : 'Ollama opens the models with a window that is smaller than what they can read.';
+    const half = server?.window && found.read && Math.abs(found.read - server.window / 2) < server.window * 0.03 ? ' And when one message does not fit, it does not fill that window: it keeps only the last half.' : '';
     const why = server?.fixed && server.window && server.fixed === server.window ? ' The model says so in its Modelfile (num_ctx).' : '';
-    return { ...reader, says: known + why, size, code: `OLLAMA_CONTEXT_LENGTH=${size} ollama serve\n\n# or a model with a bigger window\nprintf 'FROM ${model}\\nPARAMETER num_ctx ${size}\\n' > Modelfile\nollama create ${mine} -f Modelfile`, prove: found.door === 'openai' ? null : `--set options.num_ctx=${size}` };
+    return { ...reader, says: known + why + half, size, code: `OLLAMA_CONTEXT_LENGTH=${size} ollama serve\n\n# or a model with a bigger window\nprintf 'FROM ${model}\\nPARAMETER num_ctx ${size}\\n' > Modelfile\nollama create ${mine} -f Modelfile`, prove: found.door === 'openai' ? null : `--set options.num_ctx=${size}` };
   }
   if (reader.key === 'ollama') return { ...reader, says: `It cuts what does not fit and says nothing, because "truncate" is true unless you say otherwise.${server?.window ? ` This model is open with a window of ${n(server.window)} tokens.` : ''}`, prove: '--set truncate=false' };
   if (reader.key === 'llamacpp' && server?.window) return { ...reader, says: `Each request gets ${n(server.window)} tokens${server.slots > 1 ? `, and there are ${server.slots} slots` : ''}${server.max ? `. The model itself can read ${n(server.max)}` : ''}.` };
@@ -79,7 +80,7 @@ export function terminal(found, { color = false, width = 80, name = 'did-it-read
       say('It was asked for the words of five lines:'); out.push('');
       for (const { line, words, found: yes } of found.marks) out.push(`    ${yes ? green('✓') : red('✗')} ${`line ${n(line)}`.padEnd(12)} ${yes ? words : dim(`${words}: it does not know`)}`);
       out.push('');
-    } else if (verdict !== 'refused') { say(dim('This model is too small to repeat what it reads, not even in a short text, so this is only what the server counted.')); out.push(''); }
+    } else if (verdict !== 'refused') { say(dim(`This model is too small to repeat what it reads, not even in a short text, so this is only what the server counted.${found.supposed ? ' Where it was cut is what this server does, and not something that we saw.' : ''}`)); out.push(''); }
     if (verdict === 'forgot') { say('This is not somebody cutting your text. Models get lost in long texts, and the small ones more. Send less, or put the important part at the beginning or at the end.'); out.push(''); }
     if (verdict === 'unclear') { say('The server does not say how many tokens it read, and the model did not know what it was asked. Try it with a bigger model.'); out.push(''); }
   }

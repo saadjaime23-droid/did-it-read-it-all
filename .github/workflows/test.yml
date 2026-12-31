@@ -35,6 +35,7 @@ jobs:
           curl -s http://localhost:11434/api/version || (nohup ollama serve > serve.log 2>&1 &)
           curl -s --retry 30 --retry-connrefused --retry-delay 1 http://localhost:11434/api/version
           ollama pull llama3.2:1b
+          ollama pull qwen2.5:3b
           ollama pull all-minilm
           ollama pull nomic-embed-text
       - run: node .github/scripts/real.mjs ollama

@@ -26,6 +26,7 @@ export async function chat({ url, door, model, headers = {}, changes = [], token
   if (control.answer.status !== 200) fail(control);
   const counts = small.tokens !== null && control.tokens > small.tokens;
   const each = counts ? (control.tokens - small.tokens) / (CONTROL - 4) : 30, base = counts ? small.tokens - 4 * each : 230;
+  // Small models leave some out even in a short text. What they do repeat is still a proof.
   const able = control.marks.filter((mark) => mark.found).length >= 4;
 
   const count = Math.max(CONTROL + 6, Math.round((tokens - base) / each)), sent = Math.round(base + count * each), big = await say(count, 'big');

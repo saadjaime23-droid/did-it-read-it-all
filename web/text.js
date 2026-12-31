@@ -11,8 +11,8 @@ export const en = {
     title: 'What gets read', who: 'What reads it', send: 'How much you send', pages: ['page', 'pages'], first: 'Your instructions', last: 'Your question', document: 'Start of the document', end: 'End of the document',
     read: 'Highlighted: what it reads.', about: 'A page is 250 words, some 333 tokens.',
     readers: [
-      { name: 'Ollama, normal graphics card', window: 4096, cuts: 'start' },
-      { name: 'Ollama, 24 to 48 GB of video memory', window: 32768, cuts: 'start' },
+      { name: 'Ollama, normal graphics card', window: 4096, keeps: 0.5, cuts: 'start' },
+      { name: 'Ollama, 24 to 48 GB of video memory', window: 32768, keeps: 0.5, cuts: 'start' },
       { name: 'OpenRouter, a model of 8,192 tokens', window: 8192, cuts: 'middle' },
       { name: 'Chroma, as it comes', window: 256, cuts: 'end' },
       { name: 'Embeddings of Cohere v3', window: 512, cuts: 'end' },
@@ -32,7 +32,7 @@ export const en = {
   how: {
     heading: 'How it knows',
     steps: [
-      ['When you talk to the model', 'It sends numbered lines. Each one has two words that nobody can guess: line 92, orange pumpkin. Then it asks for five of them, from the first to the last, and compares the tokens that it sent with the ones that the server says it read. Two witnesses.'],
+      ['When you talk to the model', 'It sends numbered lines. Each one has two words that nobody can guess: line 92, orange pumpkin. Then it asks for five of those lines, from the first to the last, and compares the tokens that it sent with the ones that the server says it read. Two witnesses.'],
       ['When you search with embeddings', 'It makes the vector of the whole text, and the vector of only the first half. If they are the same, the second half was never read. It repeats this until it finds the exact word where the reading stops. No guessing.'],
     ],
     file: 'With embeddings it can also use a text of yours. It shows you the last word that it read:',
@@ -52,8 +52,8 @@ export const es = {
     title: 'Lo que sí se lee', who: 'Quién lo lee', send: 'Cuánto le mandas', pages: ['página', 'páginas'], first: 'Tus instrucciones', last: 'Tu pregunta', document: 'Inicio del documento', end: 'Fin del documento',
     read: 'Marcado: lo que lee.', about: 'Una página son 250 palabras, unos 333 tokens.',
     readers: [
-      { name: 'Ollama, tarjeta gráfica normal', window: 4096, cuts: 'start' },
-      { name: 'Ollama, de 24 a 48 GB de video', window: 32768, cuts: 'start' },
+      { name: 'Ollama, tarjeta gráfica normal', window: 4096, keeps: 0.5, cuts: 'start' },
+      { name: 'Ollama, de 24 a 48 GB de video', window: 32768, keeps: 0.5, cuts: 'start' },
       { name: 'OpenRouter, un modelo de 8,192 tokens', window: 8192, cuts: 'middle' },
       { name: 'Chroma, como viene', window: 256, cuts: 'end' },
       { name: 'Embeddings de Cohere v3', window: 512, cuts: 'end' },

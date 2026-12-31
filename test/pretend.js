@@ -9,7 +9,7 @@ const HEAD = 6;
 export function repeat(text, asked) {
   return asked.map((line) => { const [, words] = new RegExp(`Line ${line}\\. The two words of this line are (\\w+ \\w+)\\.`).exec(text) ?? []; return `${line}: ${words ?? 'not there'}`; }).join('\n');
 }
-const askedFor = (text) => [...text.matchAll(/two words of these lines: ([\d, ]+)\./g)].at(-1)?.[1].split(', ').map(Number) ?? [];
+const askedFor = (text) => (/Copy the first sentence of ([^.]*?), exactly/.exec(text)?.[1].match(/\d+/g) ?? []).map(Number);
 
 /** Keeps the place of each token, to cut the text and not a list of words. */
 function keep(text, limit, side) {
@@ -47,7 +47,8 @@ export async function pretend(kind, { limit = 4096, side = 'start', noise = 0 } 
         if (body.truncate === false && tokens(body.input).length > window) return say({ error: 'the input length exceeds the context length' }, 400);
         return say({ model: body.model, embeddings: [vector(text)], prompt_eval_count: count });
       }
-      const all = body.messages.map(({ content }) => content).join('\n'), { text, count } = keep(all, window - HEAD, 'start');
+      // One message that does not fit: the last half of the window, as Ollama does since June 2026.
+      const all = body.messages.map(({ content }) => content).join('\n'), fits = tokens(all).length <= window - HEAD, { text, count } = keep(all, fits ? window : Math.floor(window / 2) - HEAD, 'start');
       return say({ message: { role: 'assistant', content: repeat(text, askedFor(all)) }, prompt_eval_count: count + HEAD });
     }
     if (kind === 'tei') {

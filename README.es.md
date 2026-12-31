@@ -8,7 +8,7 @@ Cuando un texto no cabe, muchos programas lo cortan y no dicen nada. La respuest
 
 [**Mira qué se pierde**](https://saadjaime23-droid.github.io/did-it-read-it-all/es/) · [English](README.md)
 
-![Treinta páginas. Un marcador rosa pasa sobre las que sí se leen. Ollama pierde las primeras 18, un modelo chico de OpenRouter pierde lo de en medio, y Chroma solo lee tres cuartas partes de la primera página](docs/demo.es.gif)
+![Treinta páginas. Un marcador rosa pasa sobre las que sí se leen. Ollama pierde las primeras 24, un modelo chico de OpenRouter pierde lo de en medio, y Chroma solo lee tres cuartas partes de la primera página](docs/demo.es.gif)
 
 </div>
 
@@ -22,7 +22,7 @@ Necesitas Node.js 20 o más nuevo. No instala nada más, y lo que manda va solo 
 
 ## Por qué pasa
 
-- **Ollama** abre cada modelo con una ventana que depende de tu tarjeta gráfica, no del modelo. Con menos de 24 GB de memoria de video son [4,096 tokens](https://docs.ollama.com/context-length), unas 12 páginas. Lo que no cabe se corta del principio, que es donde están tus instrucciones.
+- **Ollama** abre cada modelo con una ventana que depende de tu tarjeta gráfica, no del modelo. Con menos de 24 GB de memoria de video son [4,096 tokens](https://docs.ollama.com/context-length), unas 12 páginas. Si un mensaje no cabe, se queda [solo con la última mitad de eso](https://github.com/ollama/ollama/pull/16856), unas 6 páginas, y tira el principio, que es donde están tus instrucciones.
 - **El modelo que Chroma usa si no dices otro** lee [256 tokens](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2). Si partes tus documentos en pedazos de 1,000 caracteres o más, el final de cada pedazo no está en el vector, y ninguna búsqueda lo va a encontrar.
 - **Text Embeddings Inference** decía que no a los textos largos hasta la versión 1.8. Desde la 1.9 [los corta](https://github.com/huggingface/text-embeddings-inference/pull/829). Actualizas, nada se rompe, y tu búsqueda empeora.
 - **Cohere, Voyage, Vertex AI y Pinecone** cortan el final de un texto largo si no les pides un error. [Aquí están todos, con la línea que lo arregla](https://saadjaime23-droid.github.io/did-it-read-it-all/es/#ollama-chat).
@@ -70,7 +70,7 @@ npx github:saadjaime23-droid/did-it-read-it-all ollama llama3.2 --set options.nu
 
 ## Cómo lo sabe
 
-**Cuando hablas con un modelo hay dos testigos.** Manda renglones numerados, y cada uno tiene dos palabras que nadie puede adivinar: *line 92, orange pumpkin*. Luego pide las palabras de cinco renglones, del primero al último. Y compara los tokens que mandó con los que el servidor dice que leyó. Si el modelo es tan chico que no puede repetir nada, lo nota antes con un texto corto, se fía solo de la cuenta y lo dice.
+**Cuando hablas con un modelo hay dos testigos.** Manda renglones numerados, y cada uno tiene dos palabras que nadie puede adivinar: *line 92, orange pumpkin*. Luego le pide al modelo que copie cinco renglones, del primero al último. Y compara los tokens que mandó con los que el servidor dice que leyó. Si el modelo es tan chico que no puede repetir nada, lo nota antes con un texto corto, se fía solo de la cuenta y lo dice.
 
 **Con embeddings hay una prueba.** Hace el vector del texto completo y el vector de solo la primera mitad. Si son iguales, la segunda mitad nunca se leyó. Lo repite hasta encontrar la palabra exacta donde deja de leer.
 

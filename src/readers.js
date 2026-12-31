@@ -2,8 +2,8 @@
 // cuts: start, middle, end, or null if it says no with an error. quiet: it answers 200 as if nothing had happened.
 export const READERS = [
   {
-    key: 'ollama', reads: 'chat', name: 'Ollama', cuts: 'start', quiet: true, window: 4096,
-    says: 'It opens each model with a window that depends on your graphics card: 4,096 tokens with less than 24 GB of video memory, 32,768 from 24 to 48, and 262,144 from there on. It does not matter how much the model can read. When a text is longer, it throws away the beginning and answers as if nothing had happened.',
+    key: 'ollama', reads: 'chat', name: 'Ollama', cuts: 'start', quiet: true, window: 4096, keeps: 0.5,
+    says: 'It opens each model with a window that depends on your graphics card: 4,096 tokens with less than 24 GB of video memory, 32,768 from 24 to 48, and 262,144 from there on. It does not matter how much the model can read. When a conversation does not fit, it drops the oldest messages. When one message alone does not fit, it keeps only the last half of the window. In both cases it answers as if nothing had happened.',
     fix: 'Open the window for everybody, or make a model that already has it. The address /v1/chat/completions does not listen to num_ctx, so apps that use it need one of these two.',
     code: 'OLLAMA_CONTEXT_LENGTH=16384 ollama serve\n\n# or a model with a bigger window\nprintf \'FROM llama3.2\\nPARAMETER num_ctx 16384\\n\' > Modelfile\nollama create llama3.2-16k -f Modelfile',
     read: 'https://docs.ollama.com/context-length',

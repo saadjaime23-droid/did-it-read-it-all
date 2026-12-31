@@ -23,7 +23,7 @@ export function paper(count, seed = 'paper') {
 }
 
 /** What we ask. It goes before the text and after it, because we do not know which end they will cut. */
-export const question = (marks) => `You will get a text with numbered lines. Each line has two words of its own. Write the two words of these lines: ${marks.map(({ line }) => line).join(', ')}. Answer with one short line for each, such as "7: red house". If you cannot see one of those lines, write "7: not there". Do not write anything else.`;
+export const question = (marks) => { const names = marks.map(({ line }) => `line ${line}`); return `The text has numbered lines. Copy the first sentence of ${names.slice(0, -1).join(', ')} and ${names.at(-1)}, exactly as it is written, one under the other. If one of those lines is not in the text, leave it out. Do not write anything else.`; };
 
 /** Which of the marks are in the answer. */
 export function found(answer, marks) {

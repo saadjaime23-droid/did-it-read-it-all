@@ -8,12 +8,12 @@ const with_ = async (kind, options, work) => { const server = await pretend(kind
 
 test('Ollama throws away the beginning, and we say how much, why and how to cure it', () => with_('ollama', {}, async ({ base }) => {
   const found = await investigate({ url: `${base}/api/chat`, model: 'tiny', seed: 's' });
-  assert.equal(found.verdict, 'cut'); assert.equal(found.where, 'start'); assert.equal(found.read, 4096); assert.equal(found.proof, 'both');
-  assert.ok(Math.abs(share(found) - 0.4) < 0.02, String(share(found)));
-  assert.deepEqual(found.marks.map((mark) => mark.found), [false, false, false, true, true]);
+  assert.equal(found.verdict, 'cut'); assert.equal(found.where, 'start'); assert.equal(found.read, 2048); assert.equal(found.proof, 'both');
+  assert.ok(Math.abs(share(found) - 0.19) < 0.03, String(share(found)));
+  assert.deepEqual(found.marks.map((mark) => mark.found), [false, false, false, false, true]);
   assert.deepEqual([found.server.key, found.server.window, found.server.max], ['ollama', 4096, 131072]);
   const text = terminal(found);
-  assert.match(text, /never saw 60% of what you sent/); assert.match(text, /window of 4,096 tokens/); assert.match(text, /OLLAMA_CONTEXT_LENGTH=16384/); assert.match(text, /--set options\.num_ctx=16384/);
+  assert.match(text, /never saw 8\d% of what you sent/); assert.match(text, /only the last half/); assert.match(text, /window of 4,096 tokens/); assert.match(text, /OLLAMA_CONTEXT_LENGTH=16384/); assert.match(text, /--set options\.num_ctx=16384/);
 }));
 
 test('the cure can be tried without changing anything', () => with_('ollama', {}, async ({ base }) => {
@@ -46,6 +46,7 @@ test('a model that cannot repeat anything is judged by the count, and we say so'
   const found = await investigate({ url: `${base}/v1/chat/completions`, model: 'x', seed: 's' });
   assert.equal(found.verdict, 'all'); assert.equal(found.proof, 'count'); assert.equal(found.able, false);
   assert.match(terminal(found), /too small to repeat/);
+  assert.ok(!found.supposed);
 }));
 
 test('the new models of OpenAI want max_completion_tokens', () => with_('strict', { limit: 99999 }, async ({ base, calls }) => {

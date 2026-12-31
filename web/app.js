@@ -8,8 +8,9 @@ const LENGTH = [1, 0.94, 0.98, 0.55, 1, 0.96, 0.92, 1, 0.38, 0.97, 1, 0.93, 0.99
 const reader = () => d.readers[Number(radios.find((each) => each.checked)?.value ?? 0)];
 /** [from, to] of each part that gets read, in pages. */
 function parts() {
-  const total = Number(slider.value), { window, cuts } = reader(), fits = window / PAGE;
-  if (fits >= total) return [[0, total]];
+  const total = Number(slider.value), { window, keeps = 1, cuts } = reader();
+  if (window / PAGE >= total) return [[0, total]];
+  const fits = (window * keeps) / PAGE;
   if (cuts === 'no') return [];
   if (cuts === 'start') return [[total - fits, total]];
   if (cuts === 'end') return [[0, fits]];
@@ -17,10 +18,10 @@ function parts() {
 }
 const size = (pages) => (pages < 0.95 ? `${Math.max(1, Math.round(pages * 250 / 10) * 10)} ${lang === 'es' ? 'palabras' : 'words'}` : `${Math.round(pages)} ${d.pages[Math.round(pages) === 1 ? 0 : 1]}`);
 function verdict() {
-  const total = Number(slider.value), { window, cuts } = reader(), fits = window / PAGE;
+  const total = Number(slider.value), { window, keeps = 1, cuts } = reader(), all = window / PAGE >= total, fits = (window * keeps) / PAGE;
   $('amount').textContent = `${total} ${d.pages[total === 1 ? 0 : 1]}`;
   slider.setAttribute('aria-valuetext', $('amount').textContent);
-  const kind = fits >= total ? 'all' : cuts, amount = size(cuts === 'end' ? fits : Math.max(0.05, total - fits));
+  const kind = all ? 'all' : cuts, amount = size(cuts === 'end' ? fits : Math.max(0.05, total - fits));
   $('verdict').textContent = d.say[kind].replace('%', amount);
   $('verdict').dataset.kind = kind;
 }

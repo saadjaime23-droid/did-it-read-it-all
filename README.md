@@ -8,7 +8,7 @@ When a text does not fit, many programs cut it and say nothing. The answer looks
 
 [**See what gets lost**](https://saadjaime23-droid.github.io/did-it-read-it-all/) · [Español](README.es.md)
 
-![Thirty pages. A pink marker goes over the ones that get read. Ollama loses the first 18, a small model of OpenRouter loses the middle, and Chroma only reads three quarters of the first page](docs/demo.gif)
+![Thirty pages. A pink marker goes over the ones that get read. Ollama loses the first 24, a small model of OpenRouter loses the middle, and Chroma only reads three quarters of the first page](docs/demo.gif)
 
 </div>
 
@@ -22,7 +22,7 @@ You need Node.js 20 or newer. It installs nothing else, and what it sends goes o
 
 ## Why this happens
 
-- **Ollama** opens every model with a window that depends on your graphics card, not on the model. With less than 24 GB of video memory it is [4,096 tokens](https://docs.ollama.com/context-length), some 12 pages. What does not fit is cut from the beginning, where your instructions are.
+- **Ollama** opens every model with a window that depends on your graphics card, not on the model. With less than 24 GB of video memory it is [4,096 tokens](https://docs.ollama.com/context-length), some 12 pages. If one message does not fit, it keeps [only the last half of that](https://github.com/ollama/ollama/pull/16856), some 6 pages, and drops the beginning, where your instructions are.
 - **The model that Chroma uses by default** reads [256 tokens](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2). If you cut your documents into pieces of 1,000 characters or more, the end of each piece is not in the vector, and no search will find it.
 - **Text Embeddings Inference** said no to long texts until version 1.8. Since 1.9 it [cuts them](https://github.com/huggingface/text-embeddings-inference/pull/829). You update, nothing breaks, and your search gets worse.
 - **Cohere, Voyage, Vertex AI and Pinecone** cut the end of a long text unless you ask for an error. [All of them are here, with the line that fixes it](https://saadjaime23-droid.github.io/did-it-read-it-all/#ollama-chat).
@@ -70,7 +70,7 @@ npx github:saadjaime23-droid/did-it-read-it-all ollama llama3.2 --set options.nu
 
 ## How it knows
 
-**When you talk to a model, there are two witnesses.** It sends numbered lines, and each one has two words that nobody can guess: *line 92, orange pumpkin*. Then it asks for the words of five lines, from the first to the last. And it compares the tokens that it sent with the ones that the server says that it read. If the model is too small to repeat anything, it notices that with a short text first, trusts only the count, and says so.
+**When you talk to a model, there are two witnesses.** It sends numbered lines, and each one has two words that nobody can guess: *line 92, orange pumpkin*. Then it asks the model to copy five lines, from the first to the last. And it compares the tokens that it sent with the ones that the server says that it read. If the model is too small to repeat anything, it notices that with a short text first, trusts only the count, and says so.
 
 **With embeddings there is a proof.** It makes the vector of the whole text and the vector of only the first half. If they are the same, the second half was never read. It repeats this until it finds the exact word where the reading stops.
 
