@@ -1,0 +1,20 @@
+{
+  "name": "did-it-read-it-all",
+  "version": "1.0.0",
+  "description": "Is your AI reading everything that you send it? Finds where a model or its embeddings stop reading, who cuts the text in silence, and how to fix it.",
+  "type": "module",
+  "main": "src/index.js",
+  "bin": { "did-it-read-it-all": "bin/did-it-read-it-all.js" },
+  "files": ["bin", "src"],
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "test": "node --test test/paper.test.js test/doors.test.js test/chat.test.js test/embeddings.test.js test/cli.test.js",
+    "docs": "node scripts/docs.js",
+    "build": "node scripts/build.js"
+  },
+  "repository": { "type": "git", "url": "git+https://github.com/saadjaime23-droid/did-it-read-it-all.git" },
+  "homepage": "https://saadjaime23-droid.github.io/did-it-read-it-all/",
+  "keywords": ["llm", "context-window", "truncation", "ollama", "num_ctx", "embeddings", "rag", "chunking", "openai", "lm-studio", "llama.cpp", "ai", "debugging", "cli"],
+  "author": "Jaime Saad",
+  "license": "MIT"
+}

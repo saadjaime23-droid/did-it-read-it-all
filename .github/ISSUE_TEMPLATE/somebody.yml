@@ -1,0 +1,18 @@
+name: I found somebody who cuts
+description: A server, a service or a library that is not in the list, or that changed
+body:
+  - type: input
+    attributes:
+      label: Who?
+      placeholder: The embeddings of…
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: What does it do with a text that does not fit?
+      description: The output of did-it-read-it-all is the best answer. A link to its documentation is the second.
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: What fixes it?

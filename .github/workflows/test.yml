@@ -1,0 +1,68 @@
+name: Tests
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        node: [24]
+        include:
+          - { os: ubuntu-latest, node: 20 }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ matrix.node }}
+      - run: npm test
+  # The real programs, with real models. If one of them changes what it does, we want to know.
+  ollama:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: curl -fsSL https://ollama.com/install.sh | sh
+      - run: |
+          curl -s --retry 30 --retry-connrefused --retry-delay 1 http://localhost:11434/api/version
+          ollama pull llama3.2:1b
+          ollama pull all-minilm
+          ollama pull nomic-embed-text
+      - run: node .github/scripts/real.mjs ollama
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: reports
+          path: "*.txt"
+          if-no-files-found: ignore
+  tei:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: |
+          docker run -d -p 8081:80 -v "$PWD/data:/data" ghcr.io/huggingface/text-embeddings-inference:cpu-1.9 --model-id sentence-transformers/all-MiniLM-L6-v2
+          curl -s --retry 120 --retry-all-errors --retry-delay 2 http://localhost:8081/health
+          docker run -d -p 8082:80 -v "$PWD/data:/data" ghcr.io/huggingface/text-embeddings-inference:cpu-1.9 --model-id sentence-transformers/all-MiniLM-L6-v2 --auto-truncate false
+          curl -s --retry 120 --retry-all-errors --retry-delay 2 http://localhost:8082/health
+      - run: node .github/scripts/real.mjs tei
+  llamacpp:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: |
+          docker run -d -p 8080:8080 ghcr.io/ggml-org/llama.cpp:server -hf ggml-org/SmolLM2-135M-Instruct-GGUF --ctx-size 4096 --parallel 1 --host 0.0.0.0
+          curl -s --retry 120 --retry-all-errors --retry-delay 2 http://localhost:8080/health
+      - run: node .github/scripts/real.mjs llamacpp
