@@ -32,5 +32,6 @@ if (which === 'ollama') {
   await look('Text Embeddings Inference 1.9, --auto-truncate false', { url: 'http://localhost:8082/embed', tokens: 2000 }, no);
 } else if (which === 'llamacpp') {
   await look('llama.cpp', { url: 'http://localhost:8080/v1/chat/completions', model: 'x', tokens: 6000 }, (found) => { no(found); assert.equal(found.server.key, 'llamacpp'); });
+  await look('llama.cpp, a text that fits', { url: 'http://localhost:8080/v1/chat/completions', model: 'x', tokens: 3000 }, all);
 }
 console.log(notes.join('\n'));

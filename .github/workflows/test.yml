@@ -24,6 +24,7 @@ jobs:
   # The real programs, with real models. If one of them changes what it does, we want to know.
   ollama:
     runs-on: ubuntu-latest
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -31,6 +32,7 @@ jobs:
           node-version: 24
       - run: curl -fsSL https://ollama.com/install.sh | sh
       - run: |
+          curl -s http://localhost:11434/api/version || (nohup ollama serve > serve.log 2>&1 &)
           curl -s --retry 30 --retry-connrefused --retry-delay 1 http://localhost:11434/api/version
           ollama pull llama3.2:1b
           ollama pull all-minilm
@@ -44,6 +46,7 @@ jobs:
           if-no-files-found: ignore
   tei:
     runs-on: ubuntu-latest
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -51,18 +54,20 @@ jobs:
           node-version: 24
       - run: |
           docker run -d -p 8081:80 -v "$PWD/data:/data" ghcr.io/huggingface/text-embeddings-inference:cpu-1.9 --model-id sentence-transformers/all-MiniLM-L6-v2
-          curl -s --retry 120 --retry-all-errors --retry-delay 2 http://localhost:8081/health
+          for i in $(seq 90); do curl -sf http://localhost:8081/health && break; sleep 2; done
           docker run -d -p 8082:80 -v "$PWD/data:/data" ghcr.io/huggingface/text-embeddings-inference:cpu-1.9 --model-id sentence-transformers/all-MiniLM-L6-v2 --auto-truncate false
-          curl -s --retry 120 --retry-all-errors --retry-delay 2 http://localhost:8082/health
+          for i in $(seq 90); do curl -sf http://localhost:8082/health && break; sleep 2; done
       - run: node .github/scripts/real.mjs tei
   llamacpp:
     runs-on: ubuntu-latest
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
           node-version: 24
       - run: |
-          docker run -d -p 8080:8080 ghcr.io/ggml-org/llama.cpp:server -hf ggml-org/SmolLM2-135M-Instruct-GGUF --ctx-size 4096 --parallel 1 --host 0.0.0.0
-          curl -s --retry 120 --retry-all-errors --retry-delay 2 http://localhost:8080/health
+          docker run -d -p 8080:8080 ghcr.io/ggml-org/llama.cpp:server -hf Qwen/Qwen2.5-0.5B-Instruct-GGUF:Q4_K_M --ctx-size 4096 --parallel 1 --host 0.0.0.0
+          for i in $(seq 90); do curl -sf http://localhost:8080/health && break; sleep 2; done
+          docker ps -a; docker logs $(docker ps -aq | head -1) 2>&1 | tail -5
       - run: node .github/scripts/real.mjs llamacpp
